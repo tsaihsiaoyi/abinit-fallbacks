@@ -2,10 +2,10 @@ name: Build abinit-fallbacks with oneapi
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, my_develop]
     paths-ignore: ["**/*.md"]
   pull_request:
-    branches: [develop]
+    branches: [develop, my_develop]
     paths-ignore: ["**/*.md"]
   workflow_dispatch:
   workflow_call:
