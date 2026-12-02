@@ -1,4 +1,4 @@
-name: Build abinit-fallbacks with gcc+openmpi
+name: Build abinit-fallbacks with foss
 
 on:
   push:
@@ -14,7 +14,9 @@ jobs:
   build:
     defaults:
       run:
-        shell: bash -l {0}
+        # eessi/github-action-eessi initializes Lmod via BASH_ENV, which bash
+        # only sources in non-login shells (not bash -l)
+        shell: bash
 
     strategy:
       fail-fast: false
@@ -33,22 +35,30 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt update
-        sudo apt install -y autoconf automake m4
-        sudo apt install -y libxml2-dev
-        sudo apt install -y build-essential gfortran
-        sudo apt install -y openmpi-bin libopenmpi-dev
-        sudo apt install -y liblapack-dev libopenblas-dev libscalapack-openmpi-dev
+        sudo apt install -y autoconf automake m4 pkg-config
 
     - name: Run autogen
       run: ./autogen.sh
 
+    - name: Set up EESSI
+      uses: eessi/github-action-eessi@v3
+      with:
+        eessi_stack_version: '2025.06'
+        init_direnv: 'false'
+
     - name: Run configure
       run: |
+        module load foss/2025b
+        # EESSI modules set LIBRARY_PATH rather than LD_LIBRARY_PATH, so newly
+        # linked configure test binaries need LD_LIBRARY_PATH to find EESSI libs
+        export LD_LIBRARY_PATH="${LIBRARY_PATH}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
         mkdir -p build
         cd build
         ../configure --prefix=$HOME
 
     - name: Run make
       run: |
+        module load foss/2025b
+        export LD_LIBRARY_PATH="${LIBRARY_PATH}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
         cd build
         make
