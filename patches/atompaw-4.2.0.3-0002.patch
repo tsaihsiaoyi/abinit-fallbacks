@@ -1,0 +1,56 @@
+Use standard Fortran ieee_is_nan instead of non-standard isnan
+
+src/excor.F90 calls isnan(), a GNU/Intel Fortran extension rejected by
+NVHPC (nvfortran: "Symbol, isnan, has not been explicitly declared").
+Use ieee_is_nan from the Fortran 2003 intrinsic ieee_arithmetic module
+instead.
+
+--- a/src/excor.F90
++++ b/src/excor.F90
+@@ -11,6 +11,7 @@
+ 
+ MODULE excor
+ 
++  USE, INTRINSIC :: ieee_arithmetic, ONLY : ieee_is_nan
+   USE io_tools
+   USE Tools
+   USE globalmath
+@@ -601,10 +602,10 @@
+           deallocate(grad,gradmag,gxc,dgxcdr,dfxcdgbg)
+           deallocate(tmpl,dgxcdl,tmpvt,dum,dum1)
+         do i=1,n
+-           if (isnan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
+-           if (isnan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
+-           if (isnan(vtau(i)).or.abs(vtau(i)).lt.machine_zero) vtau(i)=0.d0
+-           if (isnan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
++           if (ieee_is_nan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
++           if (ieee_is_nan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
++           if (ieee_is_nan(vtau(i)).or.abs(vtau(i)).lt.machine_zero) vtau(i)=0.d0
++           if (ieee_is_nan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
+         enddo
+ 
+        elseif (libxc_isgga()) then
+@@ -623,17 +624,17 @@
+         call extrapolate(Grid,tmpv)
+         deallocate(grad,gradmag,gxc,dgxcdr,dfxcdgbg)
+         do i=1,n
+-           if (isnan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
+-           if (isnan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
+-           if (isnan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
++           if (ieee_is_nan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
++           if (ieee_is_nan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
++           if (ieee_is_nan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
+         enddo
+ 
+        elseif (libxc_islda()) then
+         call libxc_getvxc(n,exci,tmpv,1,tmpd)
+         do i=1,n
+-           if (isnan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
+-           if (isnan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
+-           if (isnan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
++           if (ieee_is_nan(tmpv(i)).or.abs(tmpv(i)).lt.machine_zero) tmpv(i)=0.d0
++           if (ieee_is_nan(exci(i)).or.abs(exci(i)).lt.machine_zero) exci(i)=0.d0
++           if (ieee_is_nan(tmpd(i)).or.abs(tmpd(i)).lt.machine_zero) tmpd(i)=0.d0
+         enddo
+ 
+        else
