@@ -1,0 +1,60 @@
+name: Build abinit-fallbacks with lfoss
+
+on:
+  push:
+    branches: [develop]
+    paths-ignore: ["**/*.md"]
+  pull_request:
+    branches: [develop]
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build:
+    defaults:
+      run:
+        # eessi/github-action-eessi initializes Lmod via BASH_ENV, which bash
+        # only sources in non-login shells (not bash -l)
+        shell: bash
+
+    strategy:
+      fail-fast: false
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout abinit-fallbacks repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y autoconf automake m4 pkg-config
+
+    - name: Run autogen
+      run: ./autogen.sh
+
+    - name: Set up EESSI
+      uses: eessi/github-action-eessi@v3
+      with:
+        eessi_stack_version: '2025.06'
+        init_direnv: 'false'
+
+    - name: Run configure
+      run: |
+        module load lfoss/2025b
+        mkdir -p build
+        cd build
+        ../configure --prefix=$HOME
+
+    - name: Run make
+      run: |
+        module load lfoss/2025b
+        cd build
+        make
