@@ -14,10 +14,11 @@
 #
 # Check whether the specified LibXC library is working.
 #
-# Only the C API is checked: Abinit and the fallbacks depending on LibXC
-# do not use its Fortran modules, and the Fortran 90 API has been removed
-# from LibXC 6. The results are not cached, since this macro may be called
-# several times with different flags.
+# Only the C API is checked: the fallbacks depending on LibXC (AtomPAW,
+# BigDFT, LibPSML) do not use its Fortran modules, the LibXC fallback is
+# built without them, and the Fortran 90 API (xc_f90_lib_m) was removed
+# from LibXC 5. The results are not cached, so that the macro can be
+# called again with other flags.
 #
 AC_DEFUN([AFB_CHECK_LIBXC],[
   dnl Init
